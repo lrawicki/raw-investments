@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'rawinvestments-launcher-v1';
+const CACHE_NAME = 'rawinvestments-launcher-v2';
 const APP_SHELL = [
   './',
   './index.html',
@@ -8,6 +8,8 @@ const APP_SHELL = [
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
+  './icons/icon-maskable-192.png',
+  './icons/icon-maskable-512.png',
   './icons/apple-touch-icon.png'
 ];
 
