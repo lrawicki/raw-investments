@@ -2,26 +2,358 @@
 <html lang="pl">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#182232" />
-    <meta name="application-name" content="RawInvestments" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="RawInvestments" />
     <title>RawInvestments</title>
-    <link rel="icon" type="image/png" href="icon-192.png" />
-    <link rel="apple-touch-icon" href="icon-192.png" />
-    <link rel="manifest" href="manifest.webmanifest" />
-    <meta http-equiv="refresh" content="0; url=https://script.google.com/macros/s/AKfycbzjMN3-TPpj74pZ8IAU4AodtxTljhlRTC9oTRhbqxPpfAsR4aODuHqbSvYOTMTxTHRt/exec" />
-    <script>
-      window.location.replace('https://script.google.com/macros/s/AKfycbzjMN3-TPpj74pZ8IAU4AodtxTljhlRTC9oTRhbqxPpfAsR4aODuHqbSvYOTMTxTHRt/exec');
-    </script>
+    <link rel="manifest" href="manifest.json" />
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
+    <script src="config.js"></script>
     <style>
-      body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 100vh; margin: 0; background: #182232; color: #f1f5f9; }
-      img { width: 84px; height: 84px; border-radius: 18px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); }
-      a { color: #60a5fa; font-weight: 600; }
+      :root {
+        --bg: #0f172a;
+        --bg-accent: #182232;
+        --card: #1e293b;
+        --border: rgba(255, 255, 255, 0.12);
+        --text: #f8fafc;
+        --muted: #cbd5e1;
+        --primary: #2563eb;
+        --primary-hover: #1d4ed8;
+        --ok: #86efac;
+        --warn: #fde68a;
+        --radius: 16px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        color: var(--text);
+        background: radial-gradient(circle at top, var(--bg-accent) 0%, var(--bg) 70%);
+      }
+
+      .card {
+        width: 100%;
+        max-width: 420px;
+        background: rgba(30, 41, 59, 0.92);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 28px 24px;
+        text-align: center;
+        box-shadow: 0 20px 48px rgba(0, 0, 0, 0.4);
+      }
+
+      .logo {
+        width: 88px;
+        height: 88px;
+        border-radius: 20px;
+        display: block;
+        margin: 0 auto 14px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      }
+
+      h1 {
+        margin: 0 0 6px;
+        font-size: 22px;
+        font-weight: 400;
+        letter-spacing: -0.01em;
+      }
+
+      h1 strong {
+        font-weight: 800;
+      }
+
+      .subtitle {
+        margin: 0 0 18px;
+        font-size: 14px;
+        line-height: 1.5;
+        color: var(--muted);
+      }
+
+      .actions {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        min-height: 44px;
+        padding: 10px 16px;
+        border-radius: 10px;
+        border: 1px solid transparent;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        transition: background 0.15s ease, border-color 0.15s ease;
+      }
+
+      .btn-primary {
+        background: var(--primary);
+        color: #fff;
+      }
+
+      .btn-primary:hover {
+        background: var(--primary-hover);
+      }
+
+      .btn-secondary {
+        background: transparent;
+        border-color: rgba(255, 255, 255, 0.22);
+        color: var(--text);
+      }
+
+      .btn-secondary:hover {
+        background: rgba(255, 255, 255, 0.08);
+      }
+
+      .hint {
+        margin-top: 16px;
+        padding: 12px 14px;
+        border-radius: 10px;
+        background: rgba(15, 23, 42, 0.65);
+        border: 1px solid var(--border);
+        font-size: 12px;
+        line-height: 1.5;
+        color: var(--muted);
+        text-align: left;
+      }
+
+      .hint strong {
+        color: var(--text);
+      }
+
+      .config-form {
+        margin-top: 16px;
+        padding-top: 16px;
+        border-top: 1px solid var(--border);
+        text-align: left;
+      }
+
+      .config-form label {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--muted);
+      }
+
+      .config-form input {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        background: var(--bg);
+        color: var(--text);
+        font-size: 13px;
+        margin-bottom: 10px;
+      }
+
+      .config-form input:focus {
+        outline: 2px solid var(--primary);
+        outline-offset: 1px;
+      }
+
+      .status-msg {
+        margin-top: 10px;
+        font-size: 12px;
+        min-height: 18px;
+      }
+
+      .status-ok {
+        color: var(--ok);
+      }
+
+      .status-warn {
+        color: var(--warn);
+      }
+
+      .footer-link {
+        margin-top: 14px;
+        font-size: 12px;
+      }
+
+      .footer-link a {
+        color: #93c5fd;
+        text-decoration: none;
+      }
+
+      .footer-link a:hover {
+        text-decoration: underline;
+      }
+
+      .hidden {
+        display: none !important;
+      }
     </style>
   </head>
   <body>
-    <img src="icon-192.png" alt="RawInvestments" />
-    <p>Przekierowanie do <a href="https://script.google.com/macros/s/AKfycbzjMN3-TPpj74pZ8IAU4AodtxTljhlRTC9oTRhbqxPpfAsR4aODuHqbSvYOTMTxTHRt/exec">RawInvestments</a>…</p>
+    <main class="card">
+      <img class="logo" src="icons/icon-192.png" alt="RawInvestments" width="88" height="88" />
+      <h1><strong>RAW</strong>Investments</h1>
+      <p id="status-text" class="subtitle">Uruchamianie aplikacji…</p>
+
+      <div class="actions">
+        <a id="open-btn" class="btn btn-primary hidden" href="#">Otwórz RawInvestments</a>
+        <button id="install-btn" class="btn btn-secondary hidden" type="button">
+          Zainstaluj aplikację na ekranie
+        </button>
+      </div>
+
+      <div id="install-hint" class="hint hidden">
+        <strong>Instalacja na Androidzie / Samsungu (Chrome):</strong><br />
+        Dotknij menu <strong>⋮</strong> w prawym górnym rogu → <strong>Dodaj do ekranu głównego</strong>
+        lub <strong>Zainstaluj aplikację</strong> → potwierdź.<br />
+        Po kliknięciu ikony aplikacja automatycznie przekieruje do chronionego portfela w Google Apps Script.
+      </div>
+
+      <form id="config-form" class="config-form hidden">
+        <label for="gas-url-input">Adres wdrożenia Google Apps Script (<code>/exec</code>)</label>
+        <input
+          id="gas-url-input"
+          type="url"
+          placeholder="https://script.google.com/macros/s/.../exec"
+          autocomplete="off"
+        />
+        <div class="actions">
+          <button class="btn btn-secondary" type="submit">Zapisz adres w tej przeglądarce</button>
+        </div>
+        <div id="config-msg" class="status-msg"></div>
+      </form>
+
+      <div id="install-mode-link" class="footer-link hidden">
+        <a href="?install=1">Instalacja ikony i konfiguracja adresu</a>
+      </div>
+    </main>
+
+    <script>
+      (function () {
+        'use strict';
+
+        const STORAGE_KEY = 'raw_investments_gas_url_v1';
+        const params = new URLSearchParams(window.location.search);
+        const isInstallMode = params.get('install') === '1';
+
+        const statusText = document.getElementById('status-text');
+        const openBtn = document.getElementById('open-btn');
+        const installBtn = document.getElementById('install-btn');
+        const installHint = document.getElementById('install-hint');
+        const configForm = document.getElementById('config-form');
+        const gasUrlInput = document.getElementById('gas-url-input');
+        const configMsg = document.getElementById('config-msg');
+        const installModeLink = document.getElementById('install-mode-link');
+
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+          navigator.serviceWorker.register('./sw.js').catch(function () {});
+        }
+
+        function readGasUrl() {
+          try {
+            const saved = (localStorage.getItem(STORAGE_KEY) || '').trim();
+            if (saved) return saved;
+          } catch (_) {}
+          const cfg = window.RAW_INVESTMENTS_LAUNCHER;
+          return cfg && typeof cfg.gasWebAppUrl === 'string' ? cfg.gasWebAppUrl.trim() : '';
+        }
+
+        function isValidHttpsUrl(url) {
+          try {
+            const parsed = new URL(url);
+            return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+          } catch (_) {
+            return false;
+          }
+        }
+
+        function updateOpenLink(url) {
+          if (url && isValidHttpsUrl(url)) {
+            openBtn.href = url;
+            openBtn.classList.remove('hidden');
+          } else {
+            openBtn.classList.add('hidden');
+          }
+        }
+
+        let deferredPrompt = null;
+        window.addEventListener('beforeinstallprompt', function (event) {
+          event.preventDefault();
+          deferredPrompt = event;
+          if (isInstallMode || !readGasUrl()) {
+            installBtn.classList.remove('hidden');
+          }
+        });
+
+        installBtn.addEventListener('click', async function () {
+          if (!deferredPrompt) return;
+          deferredPrompt.prompt();
+          try {
+            await deferredPrompt.userChoice;
+          } catch (_) {}
+          deferredPrompt = null;
+          installBtn.classList.add('hidden');
+        });
+
+        configForm.addEventListener('submit', function (event) {
+          event.preventDefault();
+          const val = gasUrlInput.value.trim();
+          if (!val) {
+            try {
+              localStorage.removeItem(STORAGE_KEY);
+            } catch (_) {}
+            const fallback = readGasUrl();
+            updateOpenLink(fallback);
+            configMsg.className = 'status-msg status-warn';
+            configMsg.textContent = fallback
+              ? 'Usunięto lokalne nadpisanie — używany jest adres z config.js.'
+              : 'Brak zapisanego adresu Web App.';
+            return;
+          }
+          if (!isValidHttpsUrl(val)) {
+            configMsg.className = 'status-msg status-warn';
+            configMsg.textContent = 'Podaj poprawny adres zaczynający się od https://';
+            return;
+          }
+          try {
+            localStorage.setItem(STORAGE_KEY, val);
+          } catch (_) {}
+          updateOpenLink(val);
+          configMsg.className = 'status-msg status-ok';
+          configMsg.textContent = 'Zapisano adres w przeglądarce.';
+          statusText.textContent = 'Gotowe do instalacji i uruchomienia.';
+        });
+
+        const currentUrl = readGasUrl();
+        gasUrlInput.value = currentUrl;
+        updateOpenLink(currentUrl);
+
+        if (!isInstallMode && currentUrl && isValidHttpsUrl(currentUrl)) {
+          statusText.textContent = 'Przekierowuję do chronionej aplikacji Google Apps Script…';
+          installModeLink.classList.remove('hidden');
+          window.location.replace(currentUrl);
+          return;
+        }
+
+        installHint.classList.remove('hidden');
+        configForm.classList.remove('hidden');
+        statusText.textContent = currentUrl
+          ? 'Tryb instalacji ikony PWA — automatyczne przekierowanie jest wstrzymane.'
+          : 'Ustaw adres wdrożenia Google Apps Script w docs/config.js lub poniżej.';
+      })();
+    </script>
   </body>
 </html>
