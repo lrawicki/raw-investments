@@ -8,6 +8,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="RawInvestments" />
     <title>RawInvestments</title>
+    <link rel="preconnect" href="https://script.google.com" crossorigin />
     <link rel="manifest" href="manifest.json" />
     <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
@@ -342,6 +343,17 @@
         updateOpenLink(currentUrl);
 
         if (!isInstallMode && currentUrl && isValidHttpsUrl(currentUrl)) {
+          if (navigator.onLine === false) {
+            statusText.textContent = 'Brak połączenia z internetem. Sprawdź sieć i spróbuj ponownie.';
+            openBtn.textContent = 'Spróbuj ponownie';
+            openBtn.href = '#';
+            openBtn.addEventListener('click', function (ev) {
+              ev.preventDefault();
+              window.location.reload();
+            });
+            installModeLink.classList.remove('hidden');
+            return;
+          }
           statusText.textContent = 'Przekierowuję do chronionej aplikacji Google Apps Script…';
           installModeLink.classList.remove('hidden');
           window.location.replace(currentUrl);
