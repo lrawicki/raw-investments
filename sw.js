@@ -1,0 +1,71 @@
+'use strict';
+
+const CACHE_NAME = 'rawinvestments-launcher-v1';
+const APP_SHELL = [
+  './',
+  './index.html',
+  './config.js',
+  './manifest.json',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/apple-touch-icon.png'
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)).then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key)))
+      )
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  if (request.method !== 'GET') return;
+
+  const url = new URL(request.url);
+  // Nigdy nie cache'uj zapytań cross-origin (script.google.com, API NBP, Yahoo, GUS).
+  if (url.origin !== self.location.origin) return;
+
+  const isConfig = url.pathname.endsWith('/config.js') || url.pathname === '/config.js';
+  const isNavigation = request.mode === 'navigate';
+
+  if (isNavigation || isConfig) {
+    // Strategia network-first z fallbackiem do cache dla strony startowej i konfiguracji.
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          if (response && response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+          }
+          return response;
+        })
+        .catch(() => caches.match(request).then((cached) => cached || caches.match('./index.html')))
+    );
+    return;
+  }
+
+  // Strategia cache-first dla ikon, manifestu i pozostałych zasobów statycznych.
+  event.respondWith(
+    caches.match(request).then((cached) => {
+      if (cached) return cached;
+      return fetch(request).then((response) => {
+        if (response && response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+        }
+        return response;
+      });
+    })
+  );
+});
