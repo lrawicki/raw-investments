@@ -1,16 +1,16 @@
 'use strict';
 
-const CACHE_NAME = 'rawinvestments-launcher-v3';
+const CACHE_NAME = 'rawinvestments-launcher-v4';
 const APP_SHELL = [
   './',
   './index.html',
   './config.js',
-  './manifest.json?v=3',
-  './icons/icon-192.png?v=3',
-  './icons/icon-512.png?v=3',
-  './icons/icon-maskable-192.png?v=3',
-  './icons/icon-maskable-512.png?v=3',
-  './icons/apple-touch-icon.png?v=3'
+  './manifest.json?v=4',
+  './icons/icon-192.png?v=4',
+  './icons/icon-512.png?v=4',
+  './icons/icon-maskable-192.png?v=4',
+  './icons/icon-maskable-512.png?v=4',
+  './icons/apple-touch-icon.png?v=4'
 ];
 
 self.addEventListener('install', (event) => {
@@ -43,7 +43,7 @@ self.addEventListener('fetch', (event) => {
   const isNavigation = request.mode === 'navigate';
 
   if (isNavigation || isConfig || isManifest) {
-    // Strategia network-first z fallbackiem do cache dla strony startowej i konfiguracji.
+    // Strategia network-first z fallbackiem do cache dla strony startowej, konfiguracji i manifestu.
     event.respondWith(
       fetch(request)
         .then((response) => {
@@ -53,12 +53,18 @@ self.addEventListener('fetch', (event) => {
           }
           return response;
         })
-        .catch(() => caches.match(request).then((cached) => cached || caches.match('./index.html')))
+        .catch(() =>
+          caches.match(request).then((cached) => {
+            if (cached) return cached;
+            if (isNavigation) return caches.match('./index.html');
+            return new Response('', { status: 503, statusText: 'Offline' });
+          })
+        )
     );
     return;
   }
 
-  // Strategia cache-first dla ikon, manifestu i pozostałych zasobów statycznych.
+  // Strategia cache-first dla ikon i pozostałych zasobów statycznych.
   event.respondWith(
     caches.match(request).then((cached) => {
       if (cached) return cached;
