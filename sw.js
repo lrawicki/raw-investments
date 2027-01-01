@@ -1,16 +1,16 @@
 'use strict';
 
-const CACHE_NAME = 'rawinvestments-launcher-v2';
+const CACHE_NAME = 'rawinvestments-launcher-v3';
 const APP_SHELL = [
   './',
   './index.html',
   './config.js',
-  './manifest.json',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/icon-maskable-192.png',
-  './icons/icon-maskable-512.png',
-  './icons/apple-touch-icon.png'
+  './manifest.json?v=3',
+  './icons/icon-192.png?v=3',
+  './icons/icon-512.png?v=3',
+  './icons/icon-maskable-192.png?v=3',
+  './icons/icon-maskable-512.png?v=3',
+  './icons/apple-touch-icon.png?v=3'
 ];
 
 self.addEventListener('install', (event) => {
@@ -39,9 +39,10 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
 
   const isConfig = url.pathname.endsWith('/config.js') || url.pathname === '/config.js';
+  const isManifest = url.pathname.endsWith('/manifest.json') || url.pathname === '/manifest.json';
   const isNavigation = request.mode === 'navigate';
 
-  if (isNavigation || isConfig) {
+  if (isNavigation || isConfig || isManifest) {
     // Strategia network-first z fallbackiem do cache dla strony startowej i konfiguracji.
     event.respondWith(
       fetch(request)
