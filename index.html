@@ -4,14 +4,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#182232" />
+    <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="RawInvestments" />
     <title>RawInvestments</title>
     <link rel="preconnect" href="https://script.google.com" crossorigin />
-    <link rel="manifest" href="manifest.json?v=5" />
-    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=5" />
-    <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=5" />
+    <link rel="manifest" href="manifest.json?v=6" />
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=6" />
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=6" />
     <script src="config.js"></script>
     <style>
       :root {
@@ -32,13 +33,19 @@
         box-sizing: border-box;
       }
 
+      html {
+        background-color: var(--bg-accent);
+        color-scheme: dark;
+      }
+
       body {
         margin: 0;
         min-height: 100vh;
+        min-height: 100dvh;
         display: flex;
         align-items: center;
         justify-content: center;
-        padding: 20px;
+        padding: calc(20px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left));
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         color: var(--text);
         background: radial-gradient(circle at top, var(--bg-accent) 0%, var(--bg) 70%);
@@ -101,6 +108,7 @@
         font-weight: 600;
         text-decoration: none;
         cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
         transition: background 0.15s ease, border-color 0.15s ease;
       }
 
@@ -161,7 +169,7 @@
         border: 1px solid rgba(255, 255, 255, 0.2);
         background: var(--bg);
         color: var(--text);
-        font-size: 13px;
+        font-size: 16px;
         margin-bottom: 10px;
       }
 
@@ -205,7 +213,7 @@
   </head>
   <body>
     <main class="card">
-      <img class="logo" src="icons/icon-192.png?v=5" alt="RawInvestments" width="88" height="88" />
+      <img class="logo" src="icons/icon-192.png?v=6" alt="RawInvestments" width="88" height="88" />
       <h1><strong>RAW</strong>Investments</h1>
       <p id="status-text" class="subtitle">Uruchamianie aplikacji…</p>
 
@@ -217,10 +225,10 @@
       </div>
 
       <div id="install-hint" class="hint hidden">
-        <strong>Instalacja na Androidzie / Samsungu (Chrome):</strong><br />
-        Dotknij menu <strong>⋮</strong> w prawym górnym rogu → <strong>Dodaj do ekranu głównego</strong>
-        lub <strong>Zainstaluj aplikację</strong> → potwierdź.<br />
-        Po kliknięciu ikony aplikacja automatycznie przekieruje do chronionego portfela w Google Apps Script.
+        <strong>Instalacja PWA na iPhonie (Safari):</strong><br />
+        Stuknij ikonę <strong>Udostępnij</strong> (kwadrat ze strzałką w górę na dolnym pasku Safari) →
+        <strong>Dodaj do ekranu początkowego</strong> → <strong>Dodaj</strong>.<br />
+        Jeśli link otworzył się w komunikatorze, najpierw wybierz „Otwórz w Safari”.
       </div>
 
       <form id="config-form" class="config-form hidden">
@@ -249,6 +257,12 @@
         const STORAGE_KEY = 'raw_investments_gas_url_v1';
         const params = new URLSearchParams(window.location.search);
         const isInstallMode = params.get('install') === '1';
+        const isIos =
+          /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        const isStandalone =
+          window.navigator.standalone === true ||
+          (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
 
         const statusText = document.getElementById('status-text');
         const openBtn = document.getElementById('open-btn');
@@ -342,7 +356,7 @@
         gasUrlInput.value = currentUrl;
         updateOpenLink(currentUrl);
 
-        if (!isInstallMode && currentUrl && isValidHttpsUrl(currentUrl)) {
+        if ((!isInstallMode || isStandalone) && currentUrl && isValidHttpsUrl(currentUrl)) {
           if (navigator.onLine === false) {
             statusText.textContent = 'Brak połączenia z internetem. Sprawdź sieć i spróbuj ponownie.';
             openBtn.textContent = 'Spróbuj ponownie';
@@ -360,7 +374,9 @@
           return;
         }
 
-        installHint.classList.remove('hidden');
+        if (isIos && !isStandalone) {
+          installHint.classList.remove('hidden');
+        }
         configForm.classList.remove('hidden');
         statusText.textContent = currentUrl
           ? 'Tryb instalacji ikony PWA — automatyczne przekierowanie jest wstrzymane.'
