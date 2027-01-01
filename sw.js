@@ -1,16 +1,16 @@
 'use strict';
 
-const CACHE_NAME = 'rawinvestments-launcher-v4';
+const CACHE_NAME = 'rawinvestments-launcher-v5';
 const APP_SHELL = [
   './',
   './index.html',
   './config.js',
-  './manifest.json?v=4',
-  './icons/icon-192.png?v=4',
-  './icons/icon-512.png?v=4',
-  './icons/icon-maskable-192.png?v=4',
-  './icons/icon-maskable-512.png?v=4',
-  './icons/apple-touch-icon.png?v=4'
+  './manifest.json?v=5',
+  './icons/icon-192.png?v=5',
+  './icons/icon-512.png?v=5',
+  './icons/icon-maskable-192.png?v=5',
+  './icons/icon-maskable-512.png?v=5',
+  './icons/apple-touch-icon.png?v=5'
 ];
 
 self.addEventListener('install', (event) => {
